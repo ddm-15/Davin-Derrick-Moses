@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", "Georgia", serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace;
+  --font-rounded: "Fredoka", "Baloo 2", ui-rounded, sans-serif;
+
+  --color-hh-green-950: #071f16;
+  --color-hh-green-900: #0b3324;
+  --color-hh-green-800: #123f2c;
+  --color-hh-green-700: #1a4f38;
+  --color-hh-green-600: #246a49;
+  --color-hh-yellow-400: #ffc93c;
+  --color-hh-yellow-300: #ffd966;
+  --color-hh-yellow-200: #ffe89b;
+  --color-hh-cream-100: #f8efd9;
+  --color-hh-cream-200: #f3e5c4;
+  --color-hh-pink-500: #ff3d81;
+  --color-hh-pink-600: #e91e73;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-hh-green-950);
+  color: var(--color-hh-cream-100);
+  font-family: var(--font-mono);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+#root {
+  min-height: 100dvh;
+  min-height: 100vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--color-hh-yellow-400);
+  color: var(--color-hh-green-950);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes hh-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hh-fade-up {
+  animation: hh-fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hh-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 201, 60, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(255, 201, 60, 0);
+  }
+}
+.hh-pulse-ring {
+  animation: hh-pulse-ring 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes hh-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.hh-bob {
+  animation: hh-bob 3.2s ease-in-out infinite;
+}
+
+@keyframes hh-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.hh-shimmer {
+  background-size: 200% 100%;
+  animation: hh-shimmer 1.4s linear infinite;
+}
+
+@keyframes hh-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hh-spin-slow {
+  animation: hh-spin-slow 8s linear infinite;
+}
+
+@keyframes hh-reveal-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.hh-reveal-scale {
+  animation: hh-reveal-scale 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
