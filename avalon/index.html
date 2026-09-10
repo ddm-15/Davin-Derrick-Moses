@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0d1120" />
+<title>Avalon — Pass &amp; Play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1120;
+    --bg-2: #141a30;
+    --surface: rgba(255,255,255,0.045);
+    --surface-2: rgba(255,255,255,0.08);
+    --border: rgba(212,175,55,0.22);
+    --gold: #d4af37;
+    --gold-soft: #e8cd72;
+    --good: #5b8dd6;
+    --good-deep: #23407a;
+    --evil: #c0392b;
+    --evil-deep: #6d1b13;
+    --text: #eef1f8;
+    --muted: #96a0bd;
+    --radius: 14px;
+    --shadow: 0 10px 40px rgba(0,0,0,0.45);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: #090c17;
+    min-height: 100%;
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background:
+      radial-gradient(1100px 620px at 50% -12%, #222c52 0%, transparent 62%),
+      linear-gradient(180deg, var(--bg) 0%, #090c17 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1, h2, h3, .display { font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.02em; }
+
+  .wrap {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 1.25rem 1.1rem 4rem;
+  }
+
+  /* ───────── masthead ───────── */
+  .masthead { text-align: center; padding: 0.5rem 0 1.25rem; }
+  .masthead h1 {
+    font-size: clamp(1.9rem, 8vw, 2.7rem);
+    font-weight: 700;
+    background: linear-gradient(180deg, #fff 0%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .masthead p {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.35em;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+
+  /* ───────── generic surfaces ───────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem;
+    margin-bottom: 0.9rem;
+    backdrop-filter: blur(8px);
+  }
+  .card.tight { padding: 0.85rem; }
+
+  .label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 0.55rem;
+  }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.82rem; }
+  .center { text-align: center; }
+
+  /* ───────── buttons ───────── */
+  button {
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 1.1rem;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.2s, opacity 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active { transform: scale(0.975); }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold) 0%, #b8912a 100%);
+    color: #1a1405;
+    font-weight: 700;
+    border-color: transparent;
+    letter-spacing: 0.03em;
+  }
+  .btn-good  { background: linear-gradient(135deg, var(--good) 0%, var(--good-deep) 100%); border-color: transparent; font-weight: 700; }
+  .btn-evil  { background: linear-gradient(135deg, #d0483a 0%, var(--evil-deep) 100%); border-color: transparent; font-weight: 700; }
+  .btn-ghost { width: 100%; background: transparent; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .stack > * + * { margin-top: 0.6rem; }
+
+  /* ───────── setup ───────── */
+  .count-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4rem; }
+  .count-grid button { padding: 0.7rem 0; font-weight: 700; }
+  .count-grid button[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--gold) 0%, #b8912a 100%);
+    color: #1a1405;
+    border-color: transparent;
+  }
+
+  .name-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+  .seat {
+    flex: 0 0 1.9rem; height: 1.9rem;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.75rem; font-weight: 700; color: var(--gold);
+  }
+  input[type="text"] {
+    flex: 1; min-width: 0;
+    font-family: inherit; font-size: 0.95rem;
+    color: var(--text);
+    background: rgba(0,0,0,0.28);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.6rem 0.75rem;
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--gold); }
+
+  .toggle {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    background: rgba(0,0,0,0.16);
+  }
+  .toggle[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+  .toggle input { margin-top: 0.35rem; accent-color: var(--gold); width: 1.05rem; height: 1.05rem; flex: none; }
+  .toggle strong { font-size: 0.92rem; }
+  .toggle .t-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+
+  .pill {
+    display: inline-block;
+    font-size: 0.66rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 0.15rem 0.5rem; border-radius: 999px;
+    margin-left: 0.4rem; vertical-align: 1px;
+  }
+  .pill.good { background: rgba(91,141,214,0.2); color: #9dc0f0; }
+  .pill.evil { background: rgba(192,57,43,0.2); color: #f0a099; }
+
+  .balance { display: flex; gap: 0.6rem; }
+  .balance div {
+    flex: 1; text-align: center;
+    padding: 0.6rem; border-radius: 10px;
+    font-size: 0.8rem; font-weight: 700;
+  }
+  .balance .b-good { background: rgba(35,64,122,0.4); border: 1px solid rgba(91,141,214,0.35); }
+  .balance .b-evil { background: rgba(109,27,19,0.4); border: 1px solid rgba(192,57,43,0.35); }
+
+  /* ───────── tracks ───────── */
+  .board { position: sticky; top: 0; z-index: 5; padding-top: 0.4rem; margin-bottom: 0.9rem; }
+  .board-inner {
+    background: rgba(9,12,23,0.9);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.8rem;
+    backdrop-filter: blur(12px);
+  }
+  .quest-track { display: flex; justify-content: space-between; gap: 0.35rem; }
+  .quest {
+    flex: 1; aspect-ratio: 1;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.04);
+    font-family: 'Cinzel', serif; font-weight: 700;
+    font-size: clamp(0.85rem, 4vw, 1.1rem);
+    position: relative;
+  }
+  .quest.current { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.16); }
+  .quest.success { background: linear-gradient(135deg, var(--good) 0%, var(--good-deep) 100%); border-color: transparent; }
+  .quest.fail    { background: linear-gradient(135deg, #d0483a 0%, var(--evil-deep) 100%); border-color: transparent; }
+  .quest .dbl {
+    position: absolute; bottom: -2px; right: -2px;
+    background: var(--gold); color: #1a1405;
+    font-size: 0.55rem; font-weight: 700;
+    border-radius: 999px; padding: 0.05rem 0.3rem;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .board-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 0.75rem; margin-top: 0.7rem;
+    font-size: 0.78rem; color: var(--muted);
+  }
+  .votes { display: flex; gap: 0.28rem; }
+  .vdot { width: 0.62rem; height: 0.62rem; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+  .vdot.used { background: var(--evil); border-color: var(--evil); }
+  .vdot.last { box-shadow: 0 0 0 3px rgba(192,57,43,0.3); }
+
+  /* ───────── player list ───────── */
+  .plist { display: grid; gap: 0.45rem; }
+  .prow {
+    display: flex; align-items: center; gap: 0.65rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.18);
+    text-align: left;
+    width: 100%;
+    font-size: 0.95rem;
+  }
+  .prow[aria-pressed="true"] {
+    background: linear-gradient(135deg, rgba(212,175,55,0.24) 0%, rgba(212,175,55,0.08) 100%);
+    border-color: var(--gold);
+  }
+  .prow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crown { font-size: 0.9rem; }
+  .tick { color: var(--gold); font-weight: 700; }
+
+  /* ───────── pass / reveal ───────── */
+  .pass {
+    min-height: 62vh;
+    display: flex; flex-direction: column; justify-content: center;
+    text-align: center; gap: 1rem;
+  }
+  .pass .who { font-size: clamp(1.6rem, 7vw, 2.2rem); color: var(--gold); }
+  .seal {
+    width: 92px; height: 92px; margin: 0 auto;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: grid; place-items: center;
+    font-size: 2.4rem;
+    background: rgba(212,175,55,0.07);
+  }
+
+  .role-card {
+    border-radius: var(--radius);
+    padding: 1.4rem 1.1rem;
+    text-align: center;
+    border: 1px solid;
+    margin-bottom: 0.9rem;
+  }
+  .role-card.good { background: linear-gradient(160deg, rgba(35,64,122,0.75) 0%, rgba(13,17,32,0.6) 100%); border-color: rgba(91,141,214,0.5); }
+  .role-card.evil { background: linear-gradient(160deg, rgba(109,27,19,0.75) 0%, rgba(13,17,32,0.6) 100%); border-color: rgba(192,57,43,0.5); }
+  .role-card .allegiance {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.25em; color: var(--muted);
+  }
+  .role-card .rname { font-family: 'Cinzel', serif; font-size: 1.6rem; font-weight: 700; margin: 0.3rem 0 0.45rem; }
+  .role-card .rdesc { font-size: 0.88rem; color: #d3daee; }
+
+  .known { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .known span {
+    background: rgba(192,57,43,0.18);
+    border: 1px solid rgba(192,57,43,0.45);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.88rem; font-weight: 500;
+  }
+  .known.blue span { background: rgba(91,141,214,0.16); border-color: rgba(91,141,214,0.45); }
+
+  /* ───────── results ───────── */
+  .cards-out { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.55rem; margin: 0.3rem 0 0.2rem; }
+  .qcard {
+    width: 58px; height: 84px;
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-size: 0.66rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .qcard.s { background: linear-gradient(160deg, var(--good) 0%, var(--good-deep) 100%); }
+  .qcard.f { background: linear-gradient(160deg, #d0483a 0%, var(--evil-deep) 100%); }
+
+  .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .vote-cell {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.5rem 0.65rem; border-radius: 9px;
+    font-size: 0.86rem;
+    border: 1px solid;
+  }
+  .vote-cell.y { background: rgba(91,141,214,0.14); border-color: rgba(91,141,214,0.4); }
+  .vote-cell.n { background: rgba(192,57,43,0.14); border-color: rgba(192,57,43,0.4); }
+  .vote-cell .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .banner {
+    text-align: center;
+    padding: 1.6rem 1.1rem;
+    border-radius: var(--radius);
+    margin-bottom: 0.9rem;
+    border: 1px solid;
+  }
+  .banner.good { background: linear-gradient(160deg, rgba(35,64,122,0.8) 0%, rgba(13,17,32,0.55) 100%); border-color: rgba(91,141,214,0.5); }
+  .banner.evil { background: linear-gradient(160deg, rgba(109,27,19,0.8) 0%, rgba(13,17,32,0.55) 100%); border-color: rgba(192,57,43,0.5); }
+  .banner h2 { font-size: clamp(1.5rem, 7vw, 2.1rem); }
+  .banner p { color: #d3daee; font-size: 0.9rem; margin-top: 0.3rem; }
+
+  .reveal-row {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.55rem 0.7rem; border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(0,0,0,0.18);
+    font-size: 0.9rem;
+  }
+  .reveal-row + .reveal-row { margin-top: 0.4rem; }
+  .reveal-row .rl { margin-left: auto; font-size: 0.8rem; color: var(--muted); }
+  .dotmark { width: 0.7rem; height: 0.7rem; border-radius: 50%; flex: none; }
+  .dotmark.good { background: var(--good); }
+  .dotmark.evil { background: var(--evil); }
+
+  /* ───────── log & rules ───────── */
+  details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin-bottom: 0.9rem; }
+  summary {
+    padding: 0.85rem 1.1rem; cursor: pointer; list-style: none;
+    font-family: 'Cinzel', serif; font-weight: 700; font-size: 0.9rem; color: var(--gold);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '▾'; float: right; opacity: 0.6; }
+  details[open] summary::after { content: '▴'; }
+  .details-body { padding: 0 1.1rem 1.1rem; font-size: 0.86rem; color: #c9d1e8; }
+  .details-body h4 { font-family: 'Cinzel', serif; font-size: 0.82rem; color: var(--gold); margin: 0.9rem 0 0.3rem; }
+  .details-body ul { padding-left: 1.1rem; }
+  .details-body li { margin-bottom: 0.28rem; }
+  .details-body table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 0.4rem; }
+  .details-body th, .details-body td { padding: 0.3rem 0.2rem; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .details-body th { color: var(--gold); font-weight: 700; }
+
+  .logline { padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 0.84rem; }
+  .logline:last-child { border-bottom: none; }
+  .logline b { color: var(--gold-soft); font-weight: 500; }
+
+  .warn {
+    background: rgba(192,57,43,0.14);
+    border: 1px solid rgba(192,57,43,0.4);
+    border-radius: 9px; padding: 0.6rem 0.75rem;
+    font-size: 0.82rem; margin-bottom: 0.6rem;
+  }
+  .note {
+    background: rgba(212,175,55,0.09);
+    border: 1px solid var(--border);
+    border-radius: 9px; padding: 0.6rem 0.75rem;
+    font-size: 0.82rem; color: #dfe4f2;
+  }
+
+  .fade { animation: fade 0.28s ease both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 380px) {
+    .vote-grid { grid-template-columns: 1fr; }
+    .count-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <h1>Avalon</h1>
+    <p>Pass &amp; Play</p>
+  </div>
+  <main id="app"></main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════════ game data ════════════════ */
+
+  // evil count and quest team sizes per player count (standard Avalon)
+  var SETUPS = {
+    5:  { evil: 2, quests: [2, 3, 2, 3, 3] },
+    6:  { evil: 2, quests: [2, 3, 4, 3, 4] },
+    7:  { evil: 3, quests: [2, 3, 3, 4, 4] },
+    8:  { evil: 3, quests: [3, 4, 4, 5, 5] },
+    9:  { evil: 3, quests: [3, 4, 4, 5, 5] },
+    10: { evil: 4, quests: [3, 4, 4, 5, 5] }
+  };
+
+  var ROLES = {
+    merlin:   { name: 'Merlin',                  team: 'good', desc: 'You see the servants of Mordred — but if they name you at the end, all is lost.' },
+    percival: { name: 'Percival',                team: 'good', desc: 'You know who Merlin is. Guard him, and beware Morgana wearing his face.' },
+    servant:  { name: 'Loyal Servant of Arthur', team: 'good', desc: 'You know nothing but your own heart. Listen well.' },
+    assassin: { name: 'Assassin',                team: 'evil', desc: 'If Good completes three quests, one blade still remains: name Merlin and win.' },
+    morgana:  { name: 'Morgana',                 team: 'evil', desc: 'You appear as Merlin to Percival.' },
+    mordred:  { name: 'Mordred',                 team: 'evil', desc: 'Merlin cannot see you.' },
+    oberon:   { name: 'Oberon',                  team: 'evil', desc: 'You know no other servant of Mordred, and none of them knows you.' },
+    minion:   { name: 'Minion of Mordred',       team: 'evil', desc: 'A servant of evil. You know your allies.' }
+  };
+
+  var OPTIONAL = [
+    { key: 'percival', role: 'percival' },
+    { key: 'morgana',  role: 'morgana'  },
+    { key: 'mordred',  role: 'mordred'  },
+    { key: 'oberon',   role: 'oberon'   }
+  ];
+
+  var STORE_KEY = 'avalon.game.v1';
+
+  /* ════════════════ helpers ════════════════ */
+
+  var app = document.getElementById('app');
+  var S = null;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ }
+  }
+  function clearSave() {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+  }
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return (s && s.phase && s.phase !== 'setup') ? s : null;
+    } catch (e) { return null; }
+  }
+
+  function player(id) {
+    for (var i = 0; i < S.players.length; i++) if (S.players[i].id === id) return S.players[i];
+    return null;
+  }
+  function names(ids) {
+    return ids.map(function (id) { return player(id).name; });
+  }
+  function teamOf(p) { return ROLES[p.role].team; }
+  function teamSize() { return SETUPS[S.players.length].quests[S.questIndex]; }
+  function needsTwoFails(qi) { return qi === 3 && S.players.length >= 7; }
+  function leader() { return S.players[S.leaderIndex]; }
+  function successes() { return S.results.filter(function (r) { return r.success; }).length; }
+  function failures() { return S.results.filter(function (r) { return !r.success; }).length; }
+  function log(text) { S.log.push(text); }
+
+  /* ════════════════ setup state ════════════════ */
+
+  function freshSetup() {
+    return {
+      phase: 'setup',
+      setup: {
+        count: 5,
+        names: ['', '', '', '', '', '', '', '', '', ''],
+        opts: { percival: false, morgana: false, mordred: false, oberon: false }
+      }
+    };
+  }
+
+  function captureNames() {
+    if (!S.setup) return;
+    var inputs = app.querySelectorAll('input[data-seat]');
+    for (var i = 0; i < inputs.length; i++) {
+      S.setup.names[Number(inputs[i].dataset.seat)] = inputs[i].value;
+    }
+  }
+
+  function evilSlotsUsed() {
+    var n = 1; // the Assassin is always in play
+    if (S.setup.opts.morgana) n++;
+    if (S.setup.opts.mordred) n++;
+    if (S.setup.opts.oberon) n++;
+    return n;
+  }
+
+  function setupProblems() {
+    var s = S.setup, out = [];
+    var evil = SETUPS[s.count].evil;
+    if (evilSlotsUsed() > evil) {
+      out.push('A ' + s.count + '-player game has only ' + evil + ' evil seats. Turn off an evil role.');
+    }
+    var seen = {};
+    for (var i = 0; i < s.count; i++) {
+      var nm = (s.names[i] || '').trim();
+      if (!nm) { out.push('Every seat needs a name.'); break; }
+      var k = nm.toLowerCase();
+      if (seen[k]) { out.push('Two players share the name "' + nm + '". Names must be distinct.'); break; }
+      seen[k] = true;
+    }
+    return out;
+  }
+
+  /* ════════════════ starting a game ════════════════ */
+
+  function startGame() {
+    var s = S.setup;
+    var n = s.count;
+    var conf = SETUPS[n];
+
+    var evilRoles = ['assassin'];
+    if (s.opts.morgana) evilRoles.push('morgana');
+    if (s.opts.mordred) evilRoles.push('mordred');
+    if (s.opts.oberon)  evilRoles.push('oberon');
+    while (evilRoles.length < conf.evil) evilRoles.push('minion');
+
+    var goodRoles = ['merlin'];
+    if (s.opts.percival) goodRoles.push('percival');
+    while (goodRoles.length < n - conf.evil) goodRoles.push('servant');
+
+    var deck = shuffle(evilRoles.concat(goodRoles));
+
+    var players = [];
+    for (var i = 0; i < n; i++) {
+      players.push({ id: i, name: s.names[i].trim(), role: deck[i] });
+    }
+
+    S = {
+      phase: 'reveal',
+      players: players,
+      leaderIndex: Math.floor(Math.random() * n),
+      questIndex: 0,
+      results: [],
+      rejections: 0,
+      proposal: [],
+      votes: {},
+      cards: {},
+      revealIndex: 0,
+      revealed: false,
+      turnIndex: 0,
+      turnOpen: false,
+      pendingCard: null,
+      assassinTarget: null,
+      outcome: null,
+      log: [],
+      opts: s.opts
+    };
+
+    // Precompute (and freeze) what each player learns, so re-reads never leak order.
+    S.players.forEach(function (p) { p.knows = knowledgeFor(p); });
+
+    log('The realm gathers. <b>' + esc(leader().name) + '</b> holds the first crown.');
+    save();
+    render();
+  }
+
+  function knowledgeFor(p) {
+    var others = S.players.filter(function (x) { return x.id !== p.id; });
+    var pick, out;
+
+    if (p.role === 'merlin') {
+      pick = others.filter(function (x) {
+        return ROLES[x.role].team === 'evil' && x.role !== 'mordred';
+      });
+      out = { tone: 'evil', title: 'Servants of Mordred', ids: shuffle(pick).map(idOf) };
+      out.note = S.opts.mordred
+        ? 'Mordred is in play and hidden from you — one servant of evil is missing from this list.'
+        : 'Every servant of evil is shown.';
+      return out;
+    }
+
+    if (p.role === 'percival') {
+      pick = others.filter(function (x) { return x.role === 'merlin' || x.role === 'morgana'; });
+      out = { tone: 'good', ids: shuffle(pick).map(idOf) };
+      if (pick.length > 1) {
+        out.title = 'One of these is Merlin';
+        out.note = 'The other is Morgana wearing his face. Choose whom to trust.';
+      } else {
+        out.title = 'Merlin';
+        out.note = 'Guard him. If evil names him at the end, your victory is undone.';
+      }
+      return out;
+    }
+
+    if (ROLES[p.role].team === 'evil' && p.role !== 'oberon') {
+      pick = others.filter(function (x) {
+        return ROLES[x.role].team === 'evil' && x.role !== 'oberon';
+      });
+      out = { tone: 'evil', title: 'Your fellow servants of Mordred', ids: shuffle(pick).map(idOf) };
+      if (S.opts.oberon) out.note = 'Oberon also serves evil, but neither of you knows the other.';
+      if (!pick.length) out.note = 'You walk alone. ' + (out.note || '');
+      return out;
+    }
+
+    if (p.role === 'oberon') {
+      return { tone: 'evil', title: null, ids: [], note: 'You serve Mordred, yet you know none of your allies — and none of them knows you.' };
+    }
+
+    return { tone: 'good', title: null, ids: [], note: 'You see nothing. Only speech and suspicion will guide you.' };
+  }
+
+  function idOf(p) { return p.id; }
+
+  /* ════════════════ phase transitions ════════════════ */
+
+  function beginProposal() {
+    S.phase = 'propose';
+    S.proposal = [];
+    S.votes = {};
+    S.cards = {};
+    S.turnIndex = 0;
+    S.turnOpen = false;
+    save(); render();
+  }
+
+  function submitProposal() {
+    log('Quest ' + (S.questIndex + 1) + ': <b>' + esc(leader().name) + '</b> proposes ' +
+        names(S.proposal).map(esc).join(', ') + '.');
+    S.phase = 'vote';
+    S.turnIndex = 0;
+    S.turnOpen = false;
+    S.votes = {};
+    save(); render();
+  }
+
+  function tallyVotes() {
+    var yes = 0;
+    S.players.forEach(function (p) { if (S.votes[p.id]) yes++; });
+    return { yes: yes, no: S.players.length - yes, approved: yes > S.players.length / 2 };
+  }
+
+  function afterVoteReveal() {
+    var t = tallyVotes();
+    if (t.approved) {
+      S.rejections = 0;
+      log('The proposal is <b>approved</b> ' + t.yes + '–' + t.no + '. The quest departs.');
+      S.phase = 'quest';
+      S.turnIndex = 0;
+      S.turnOpen = false;
+      S.pendingCard = null;
+      S.cards = {};
+    } else {
+      S.rejections++;
+      log('The proposal is <b>rejected</b> ' + t.yes + '–' + t.no + '.' +
+          (S.rejections >= 5 ? '' : ' (' + S.rejections + ' of 5 rejections)'));
+      if (S.rejections >= 5) {
+        endGame('evil', 'Five proposals rejected in a row. The realm collapses into discord.');
+        return;
+      }
+      S.leaderIndex = (S.leaderIndex + 1) % S.players.length;
+      log('The crown passes to <b>' + esc(leader().name) + '</b>.');
+      beginProposal();
+      return;
+    }
+    save(); render();
+  }
+
+  function resolveQuest() {
+    var fails = 0;
+    S.proposal.forEach(function (id) { if (S.cards[id] === 'fail') fails++; });
+    var required = needsTwoFails(S.questIndex) ? 2 : 1;
+    var success = fails < required;
+
+    S.results.push({ success: success, fails: fails, team: S.proposal.slice(), size: S.proposal.length });
+    log('Quest ' + (S.questIndex + 1) + ' ' + (success ? '<b>succeeds</b>' : '<b>fails</b>') +
+        ' with ' + fails + ' fail card' + (fails === 1 ? '' : 's') + '.');
+
+    S.phase = 'questResult';
+    save(); render();
+  }
+
+  function advanceAfterQuest() {
+    if (successes() >= 3) {
+      var assassin = S.players.filter(function (p) { return p.role === 'assassin'; })[0];
+      if (assassin) {
+        S.phase = 'assassin';
+        S.turnOpen = false;
+        S.assassinTarget = null;
+        log('Three quests succeed. The <b>Assassin</b> rises to name Merlin.');
+        save(); render();
+        return;
+      }
+      endGame('good', 'Three quests succeeded and no blade remained.');
+      return;
+    }
+    if (failures() >= 3) {
+      endGame('evil', 'Three quests fell to sabotage. Mordred takes the realm.');
+      return;
+    }
+    S.questIndex++;
+    S.leaderIndex = (S.leaderIndex + 1) % S.players.length;
+    log('The crown passes to <b>' + esc(leader().name) + '</b>.');
+    beginProposal();
+  }
+
+  function doAssassinate(targetId) {
+    var target = player(targetId);
+    S.assassinTarget = targetId;
+    if (target.role === 'merlin') {
+      endGame('evil', 'The Assassin named <b>' + esc(target.name) + '</b> — and struck Merlin true.');
+    } else {
+      endGame('good', 'The Assassin named <b>' + esc(target.name) + '</b>, but Merlin lived. Camelot endures.');
+    }
+  }
+
+  function endGame(winner, reason) {
+    S.phase = 'over';
+    S.outcome = { winner: winner, reason: reason };
+    log(winner === 'good' ? '<b>Good wins.</b>' : '<b>Evil wins.</b>');
+    save(); render();
+  }
+
+  /* ════════════════ rendering ════════════════ */
+
+  function render() {
+    var html;
+    switch (S.phase) {
+      case 'setup':       html = viewSetup(); break;
+      case 'reveal':      html = viewReveal(); break;
+      case 'propose':     html = viewPropose(); break;
+      case 'vote':        html = viewVote(); break;
+      case 'voteResult':  html = viewVoteResult(); break;
+      case 'quest':       html = viewQuest(); break;
+      case 'questResult': html = viewQuestResult(); break;
+      case 'assassin':    html = viewAssassin(); break;
+      case 'over':        html = viewOver(); break;
+      default:            html = viewSetup();
+    }
+    app.innerHTML = html;
+    app.firstElementChild && app.firstElementChild.classList.add('fade');
+    window.scrollTo(0, 0);
+  }
+
+  /* ── setup ── */
+
+  function viewSetup() {
+    var s = S.setup;
+    var conf = SETUPS[s.count];
+    var problems = setupProblems();
+    var saved = loadSaved();
+
+    var counts = '';
+    for (var n = 5; n <= 10; n++) {
+      counts += '<button data-act="count" data-n="' + n + '" aria-pressed="' + (n === s.count) + '">' + n + '</button>';
+    }
+
+    var rows = '';
+    for (var i = 0; i < s.count; i++) {
+      rows += '<div class="name-row">' +
+                '<div class="seat">' + (i + 1) + '</div>' +
+                '<input type="text" data-seat="' + i + '" maxlength="16" autocomplete="off" ' +
+                  'placeholder="Player ' + (i + 1) + '" value="' + esc(s.names[i] || '') + '" />' +
+              '</div>';
+    }
+
+    var used = evilSlotsUsed();
+    var opts = OPTIONAL.map(function (o) {
+      var r = ROLES[o.role];
+      var on = s.opts[o.key];
+      var isEvil = r.team === 'evil';
+      var blocked = isEvil && !on && used >= conf.evil;
+      return '<label class="toggle" aria-disabled="' + blocked + '">' +
+               '<input type="checkbox" data-act="opt" data-key="' + o.key + '"' +
+                 (on ? ' checked' : '') + (blocked ? ' disabled' : '') + ' />' +
+               '<span><strong>' + r.name + '</strong>' +
+                 '<span class="pill ' + r.team + '">' + r.team + '</span>' +
+                 '<span class="t-desc"><br>' + r.desc + '</span></span>' +
+             '</label>';
+    }).join('');
+
+    var hint = '';
+    if (s.opts.morgana && !s.opts.percival) {
+      hint = '<div class="note">Morgana only bites when Percival is watching — consider adding him.</div>';
+    }
+
+    return '' +
+      (saved ? '<div class="card tight center">' +
+        '<div class="small muted" style="margin-bottom:.6rem">A game is already in progress.</div>' +
+        '<button class="btn-primary" data-act="resume">Resume game</button>' +
+      '</div>' : '') +
+      '<div class="card">' +
+        '<div class="label">Players</div>' +
+        '<div class="count-grid">' + counts + '</div>' +
+        '<div class="balance" style="margin-top:.8rem">' +
+          '<div class="b-good">' + (s.count - conf.evil) + ' Good</div>' +
+          '<div class="b-evil">' + conf.evil + ' Evil</div>' +
+        '</div>' +
+        '<div class="small muted center" style="margin-top:.5rem">Quest sizes: ' + conf.quests.join(' · ') +
+          (s.count >= 7 ? ' — the fourth quest needs two fails' : '') + '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="label">Seating order</div>' + rows +
+        '<div class="small muted">Seat order is the order of leadership. Sit as you sit.</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="label">Optional roles</div>' +
+        '<div class="small muted" style="margin-bottom:.7rem">Merlin and the Assassin are always in play.</div>' +
+        opts + hint +
+      '</div>' +
+
+      '<div id="problems">' + problemsHtml(problems) + '</div>' +
+      '<button class="btn-primary" data-act="start"' + (problems.length ? ' disabled' : '') + '>Deal the roles</button>' +
+      rulesBlock();
+  }
+
+  function problemsHtml(problems) {
+    return problems.map(function (p) { return '<div class="warn">' + esc(p) + '</div>'; }).join('');
+  }
+
+  // Names are typed into live inputs, so validity has to refresh without a
+  // re-render — re-rendering mid-word would steal focus from the field.
+  function refreshSetupValidity() {
+    var box = document.getElementById('problems');
+    var btn = app.querySelector('[data-act="start"]');
+    if (!box || !btn) return;
+    var problems = setupProblems();
+    box.innerHTML = problemsHtml(problems);
+    btn.disabled = problems.length > 0;
+  }
+
+  /* ── board header ── */
+
+  function board() {
+    var conf = SETUPS[S.players.length];
+    var quests = conf.quests.map(function (size, i) {
+      var res = S.results[i];
+      var cls = 'quest';
+      if (res) cls += res.success ? ' success' : ' fail';
+      else if (i === S.questIndex && S.phase !== 'over') cls += ' current';
+      return '<div class="' + cls + '">' + size +
+             (needsTwoFails(i) ? '<span class="dbl">2</span>' : '') + '</div>';
+    }).join('');
+
+    var dots = '';
+    for (var i = 0; i < 5; i++) {
+      dots += '<span class="vdot' + (i < S.rejections ? ' used' : '') +
+              (i === S.rejections - 1 ? ' last' : '') + '"></span>';
+    }
+
+    return '<div class="board"><div class="board-inner">' +
+             '<div class="quest-track">' + quests + '</div>' +
+             '<div class="board-meta">' +
+               '<span>Leader: <b style="color:var(--gold)">' + esc(leader().name) + '</b></span>' +
+               '<span class="votes" title="Rejected proposals">' + dots + '</span>' +
+             '</div>' +
+           '</div></div>';
+  }
+
+  /* ── role reveal ── */
+
+  function viewReveal() {
+    var p = S.players[S.revealIndex];
+
+    if (!S.revealed) {
+      return '<div class="pass">' +
+        '<div class="seal">🗝️</div>' +
+        '<div class="small muted" style="letter-spacing:.2em;text-transform:uppercase">Pass the device to</div>' +
+        '<div class="who display">' + esc(p.name) + '</div>' +
+        '<div class="small muted">Everyone else, look away.</div>' +
+        '<button class="btn-primary" data-act="revealRole">I am ' + esc(p.name) + ' — reveal my role</button>' +
+      '</div>';
+    }
+
+    var r = ROLES[p.role];
+    var k = p.knows;
+    var knownHtml = '';
+    if (k.ids.length) {
+      knownHtml = '<div class="card">' +
+        '<div class="label">' + esc(k.title) + '</div>' +
+        '<div class="known' + (k.tone === 'good' ? ' blue' : '') + '">' +
+          k.ids.map(function (id) { return '<span>' + esc(player(id).name) + '</span>'; }).join('') +
+        '</div>' +
+        (k.note ? '<div class="small muted" style="margin-top:.6rem">' + k.note + '</div>' : '') +
+      '</div>';
+    } else if (k.note) {
+      knownHtml = '<div class="card"><div class="small muted center">' + k.note + '</div></div>';
+    }
+
+    var last = S.revealIndex === S.players.length - 1;
+    return '<div>' +
+      '<div class="role-card ' + r.team + '">' +
+        '<div class="allegiance">' + (r.team === 'good' ? 'Loyal to Arthur' : 'Servant of Mordred') + '</div>' +
+        '<div class="rname">' + r.name + '</div>' +
+        '<div class="rdesc">' + r.desc + '</div>' +
+      '</div>' + knownHtml +
+      '<button class="btn-primary" data-act="hideRole">' +
+        (last ? 'Hide &amp; begin the first quest' : 'Hide &amp; pass on') +
+      '</button>' +
+    '</div>';
+  }
+
+  /* ── proposal ── */
+
+  function viewPropose() {
+    var need = teamSize();
+    var chosen = S.proposal;
+
+    var rows = S.players.map(function (p) {
+      var on = chosen.indexOf(p.id) !== -1;
+      return '<button class="prow" data-act="pick" data-id="' + p.id + '" aria-pressed="' + on + '">' +
+               '<span class="crown">' + (p.id === leader().id ? '👑' : '&nbsp;&nbsp;') + '</span>' +
+               '<span class="nm">' + esc(p.name) + '</span>' +
+               (on ? '<span class="tick">✓</span>' : '') +
+             '</button>';
+    }).join('');
+
+    return '<div>' + board() +
+      '<div class="card">' +
+        '<div class="label">Quest ' + (S.questIndex + 1) + ' — the proposal</div>' +
+        '<p class="small"><b style="color:var(--gold)">' + esc(leader().name) + '</b> must send ' +
+          need + ' player' + (need === 1 ? '' : 's') + ' on the quest.' +
+          (needsTwoFails(S.questIndex) ? ' <b>Two fail cards</b> are needed to sink this one.' : '') +
+        '</p>' +
+        '<div class="small muted" style="margin:.5rem 0 .8rem">Selected ' + chosen.length + ' of ' + need + '</div>' +
+        '<div class="plist">' + rows + '</div>' +
+      '</div>' +
+      '<button class="btn-primary" data-act="propose"' + (chosen.length === need ? '' : ' disabled') + '>' +
+        'Put it to the vote' +
+      '</button>' + logBlock() + rulesBlock() +
+      '<button class="btn-ghost small muted" data-act="abandon">Abandon this game</button>' +
+    '</div>';
+  }
+
+  /* ── voting ── */
+
+  function viewVote() {
+    var p = S.players[S.turnIndex];
+
+    if (!S.turnOpen) {
+      return '<div class="pass">' +
+        '<div class="seal">🗳️</div>' +
+        '<div class="small muted" style="letter-spacing:.2em;text-transform:uppercase">Pass the device to</div>' +
+        '<div class="who display">' + esc(p.name) + '</div>' +
+        '<div class="small muted">' + (S.turnIndex + 1) + ' of ' + S.players.length + ' votes cast in secret</div>' +
+        '<button class="btn-primary" data-act="openVote">I am ' + esc(p.name) + '</button>' +
+      '</div>';
+    }
+
+    return '<div>' +
+      '<div class="card center">' +
+        '<div class="label">Quest ' + (S.questIndex + 1) + ' — the proposed company</div>' +
+        '<div class="known blue" style="justify-content:center">' +
+          names(S.proposal).map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') +
+        '</div>' +
+        '<div class="small muted" style="margin-top:.7rem">Proposed by ' + esc(leader().name) + '</div>' +
+      '</div>' +
+      '<div class="card center">' +
+        '<div class="label">' + esc(p.name) + ', do you approve?</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn-good" data-act="vote" data-v="1">Approve</button>' +
+          '<button class="btn-evil" data-act="vote" data-v="0">Reject</button>' +
+        '</div>' +
+        '<div class="small muted" style="margin-top:.7rem">Votes stay hidden until every player has chosen.</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function viewVoteResult() {
+    var t = tallyVotes();
+    var cells = S.players.map(function (p) {
+      var yes = !!S.votes[p.id];
+      return '<div class="vote-cell ' + (yes ? 'y' : 'n') + '">' +
+               '<span>' + (yes ? '👍' : '👎') + '</span>' +
+               '<span class="nm">' + esc(p.name) + '</span>' +
+             '</div>';
+    }).join('');
+
+    var nextText;
+    if (t.approved) nextText = 'The quest departs';
+    else if (S.rejections + 1 >= 5) nextText = 'That is the fifth rejection…';
+    else nextText = 'The crown passes on';
+
+    return '<div>' + board() +
+      '<div class="banner ' + (t.approved ? 'good' : 'evil') + '">' +
+        '<h2>' + (t.approved ? 'Approved' : 'Rejected') + '</h2>' +
+        '<p>' + t.yes + ' approve · ' + t.no + ' reject</p>' +
+      '</div>' +
+      '<div class="card center">' +
+        '<div class="label">The company voted on</div>' +
+        '<div class="known blue" style="justify-content:center">' +
+          names(S.proposal).map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') +
+        '</div>' +
+      '</div>' +
+      '<div class="card"><div class="label">The vote</div><div class="vote-grid">' + cells + '</div></div>' +
+      '<button class="btn-primary" data-act="afterVote">' + nextText + '</button>' +
+    '</div>';
+  }
+
+  /* ── the quest ── */
+
+  function viewQuest() {
+    var id = S.proposal[S.turnIndex];
+    var p = player(id);
+    var isEvil = teamOf(p) === 'evil';
+
+    if (!S.turnOpen) {
+      return '<div class="pass">' +
+        '<div class="seal">⚔️</div>' +
+        '<div class="small muted" style="letter-spacing:.2em;text-transform:uppercase">Pass the device to</div>' +
+        '<div class="who display">' + esc(p.name) + '</div>' +
+        '<div class="small muted">Quest member ' + (S.turnIndex + 1) + ' of ' + S.proposal.length + '</div>' +
+        '<button class="btn-primary" data-act="openQuest">I am ' + esc(p.name) + '</button>' +
+      '</div>';
+    }
+
+    if (S.pendingCard) {
+      var okFail = S.pendingCard === 'fail';
+      return '<div>' +
+        '<div class="card center">' +
+          '<div class="label">Card ready</div>' +
+          '<div class="cards-out"><div class="qcard ' + (okFail ? 'f' : 's') + '">' +
+            (okFail ? 'Fail' : 'Success') + '</div></div>' +
+          '<p class="small muted" style="margin-top:.6rem">Play it face down, then pass the device on.</p>' +
+        '</div>' +
+        '<div class="stack">' +
+          '<button class="btn-primary" data-act="confirmCard">Confirm &amp; pass on</button>' +
+          '<button class="btn-ghost" data-act="undoCard">Choose again</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    return '<div>' +
+      '<div class="card center">' +
+        '<div class="label">' + esc(p.name) + ' — play a card</div>' +
+        (needsTwoFails(S.questIndex)
+          ? '<div class="note" style="margin-bottom:.8rem">This quest needs <b>two</b> fail cards to fall.</div>' : '') +
+        '<div class="btn-row">' +
+          '<button class="btn-good" data-act="card" data-c="success">Success</button>' +
+          '<button class="btn-evil" data-act="card" data-c="fail"' + (isEvil ? '' : ' disabled') + '>Fail</button>' +
+        '</div>' +
+        '<div class="small muted" style="margin-top:.8rem">' +
+          (isEvil
+            ? 'You serve Mordred — either card is yours to play.'
+            : 'You are loyal to Arthur. Only Success is open to you.') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function viewQuestResult() {
+    var res = S.results[S.results.length - 1];
+    var played = shuffle(S.proposal.map(function (id) { return S.cards[id]; }));
+    var cards = played.map(function (c) {
+      return '<div class="qcard ' + (c === 'fail' ? 'f' : 's') + '">' + (c === 'fail' ? 'Fail' : 'Success') + '</div>';
+    }).join('');
+
+    var over = successes() >= 3 || failures() >= 3;
+    var next;
+    if (successes() >= 3) next = 'Three quests won — the Assassin stirs';
+    else if (failures() >= 3) next = 'See the end of it';
+    else next = 'On to quest ' + (S.questIndex + 2);
+
+    return '<div>' + board() +
+      '<div class="banner ' + (res.success ? 'good' : 'evil') + '">' +
+        '<h2>Quest ' + (S.results.length) + ' ' + (res.success ? 'Succeeds' : 'Fails') + '</h2>' +
+        '<p>' + res.fails + ' fail card' + (res.fails === 1 ? '' : 's') + ' played' +
+          (needsTwoFails(S.results.length - 1) ? ' — two were needed' : '') + '</p>' +
+      '</div>' +
+      '<div class="card center">' +
+        '<div class="label">Cards played (shuffled)</div>' +
+        '<div class="cards-out">' + cards + '</div>' +
+        '<div class="small muted" style="margin-top:.7rem">Company: ' + names(res.team).map(esc).join(', ') + '</div>' +
+      '</div>' +
+      '<button class="btn-primary" data-act="afterQuest">' + next + '</button>' +
+      logBlock() +
+    '</div>';
+  }
+
+  /* ── assassination ── */
+
+  function viewAssassin() {
+    var assassin = S.players.filter(function (p) { return p.role === 'assassin'; })[0];
+
+    if (!S.turnOpen) {
+      return '<div class="pass">' +
+        '<div class="seal">🗡️</div>' +
+        '<div class="small muted" style="letter-spacing:.2em;text-transform:uppercase">Pass the device to the</div>' +
+        '<div class="who display">Assassin</div>' +
+        '<div class="small muted">Good has won three quests. One blade remains.<br>' +
+          'Evil may confer aloud before the strike.</div>' +
+        '<button class="btn-primary" data-act="openAssassin">I am the Assassin</button>' +
+      '</div>';
+    }
+
+    var targets = S.players.filter(function (p) { return teamOf(p) === 'good'; });
+    var rows = targets.map(function (p) {
+      var on = S.assassinTarget === p.id;
+      return '<button class="prow" data-act="target" data-id="' + p.id + '" aria-pressed="' + on + '">' +
+               '<span class="nm">' + esc(p.name) + '</span>' + (on ? '<span class="tick">✓</span>' : '') +
+             '</button>';
+    }).join('');
+
+    return '<div>' +
+      '<div class="card">' +
+        '<div class="label">' + esc(assassin.name) + ', name Merlin</div>' +
+        '<p class="small muted" style="margin-bottom:.8rem">Strike true and evil takes the realm regardless of the quests.</p>' +
+        '<div class="plist">' + rows + '</div>' +
+      '</div>' +
+      '<button class="btn-primary" data-act="strike"' + (S.assassinTarget === null ? ' disabled' : '') + '>' +
+        (S.assassinTarget === null ? 'Choose a target' : 'Strike ' + esc(player(S.assassinTarget).name)) +
+      '</button>' +
+    '</div>';
+  }
+
+  /* ── game over ── */
+
+  function viewOver() {
+    var o = S.outcome;
+    var rows = S.players.map(function (p) {
+      var r = ROLES[p.role];
+      var marks = [];
+      if (p.role === 'merlin' && S.assassinTarget === p.id) marks.push('struck down');
+      else if (S.assassinTarget === p.id) marks.push('named by the Assassin');
+      return '<div class="reveal-row">' +
+               '<span class="dotmark ' + r.team + '"></span>' +
+               '<span>' + esc(p.name) + '</span>' +
+               '<span class="rl">' + r.name + (marks.length ? ' · ' + marks.join(', ') : '') + '</span>' +
+             '</div>';
+    }).join('');
+
+    return '<div>' + board() +
+      '<div class="banner ' + o.winner + '">' +
+        '<h2>' + (o.winner === 'good' ? 'Good Prevails' : 'Evil Prevails') + '</h2>' +
+        '<p>' + o.reason + '</p>' +
+      '</div>' +
+      '<div class="card"><div class="label">The table revealed</div>' + rows + '</div>' +
+      '<div class="stack">' +
+        '<button class="btn-primary" data-act="again">Play again — same table</button>' +
+        '<button class="btn-ghost" data-act="newGame">New setup</button>' +
+      '</div>' + logBlock(true) +
+    '</div>';
+  }
+
+  /* ── shared blocks ── */
+
+  function logBlock(open) {
+    if (!S.log.length) return '';
+    var lines = S.log.slice().reverse().map(function (l) {
+      return '<div class="logline">' + l + '</div>';
+    }).join('');
+    return '<details' + (open ? ' open' : '') + '><summary>Chronicle</summary>' +
+           '<div class="details-body">' + lines + '</div></details>';
+  }
+
+  function rulesBlock() {
+    var rows = '';
+    for (var n = 5; n <= 10; n++) {
+      rows += '<tr><td>' + n + '</td><td>' + (n - SETUPS[n].evil) + '/' + SETUPS[n].evil + '</td>' +
+              SETUPS[n].quests.map(function (q, i) {
+                return '<td>' + q + (i === 3 && n >= 7 ? '*' : '') + '</td>';
+              }).join('') + '</tr>';
+    }
+
+    return '<details><summary>How to play</summary><div class="details-body">' +
+      '<p>Two sides sit at one table. Good does not know who is who; evil knows its own. ' +
+      'Five quests are attempted — three successes win the realm for Arthur, three failures give it to Mordred.</p>' +
+
+      '<h4>A round</h4><ul>' +
+        '<li>The leader proposes a company for the quest.</li>' +
+        '<li>Everyone votes in secret to approve or reject it. A simple majority approves.</li>' +
+        '<li>If rejected, the crown passes to the next seat. <b>Five rejections in a row and evil wins outright.</b></li>' +
+        '<li>If approved, each member of the company plays a card face down. Good must play Success; evil may play either.</li>' +
+        '<li>One fail card sinks the quest — except the fourth quest with 7 or more players, which needs two.</li>' +
+      '</ul>' +
+
+      '<h4>The assassination</h4>' +
+      '<p>If good completes three quests, the Assassin names one player. If that player is Merlin, evil wins after all.</p>' +
+
+      '<h4>Roles</h4><ul>' +
+        '<li><b>Merlin</b> sees every servant of evil — except Mordred — but must never be identified.</li>' +
+        '<li><b>Percival</b> sees Merlin, though Morgana appears to him the same way.</li>' +
+        '<li><b>Morgana</b> masquerades as Merlin to Percival.</li>' +
+        '<li><b>Mordred</b> is invisible to Merlin.</li>' +
+        '<li><b>Oberon</b> serves evil alone: he knows no ally and no ally knows him.</li>' +
+        '<li><b>Assassin</b>, <b>Minions</b> and <b>Loyal Servants</b> fill the rest.</li>' +
+      '</ul>' +
+
+      '<h4>Table reference</h4>' +
+      '<table><thead><tr><th>Players</th><th>G/E</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Q5</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' +
+      '<p class="muted" style="font-size:.75rem;margin-top:.4rem">* needs two fail cards</p>' +
+    '</div></details>';
+  }
+
+  /* ════════════════ actions ════════════════ */
+
+  // Rebuild the setup screen from the table that just finished playing.
+  function reseat() {
+    var seated = S.players.map(function (p) { return p.name; });
+    var opts = S.opts;
+    var count = S.players.length;
+    S = freshSetup();
+    S.setup.count = count;
+    S.setup.opts = opts;
+    seated.forEach(function (n, i) { S.setup.names[i] = n; });
+  }
+
+  var ACTIONS = {
+    count: function (d) {
+      captureNames();
+      S.setup.count = Number(d.n);
+      var conf = SETUPS[S.setup.count];
+      // drop evil roles that no longer fit
+      ['oberon', 'mordred', 'morgana'].forEach(function (k) {
+        if (evilSlotsUsed() > conf.evil) S.setup.opts[k] = false;
+      });
+      render();
+    },
+
+    opt: function (d) {
+      captureNames();
+      S.setup.opts[d.key] = !S.setup.opts[d.key];
+      render();
+    },
+
+    start: function () {
+      captureNames();
+      if (setupProblems().length) { render(); return; }
+      startGame();
+    },
+
+    resume: function () {
+      var s = loadSaved();
+      if (s) { S = s; render(); }
+    },
+
+    revealRole: function () { S.revealed = true; render(); },
+
+    hideRole: function () {
+      S.revealed = false;
+      if (S.revealIndex >= S.players.length - 1) {
+        beginProposal();
+      } else {
+        S.revealIndex++;
+        save(); render();
+      }
+    },
+
+    pick: function (d) {
+      var id = Number(d.id);
+      var at = S.proposal.indexOf(id);
+      if (at !== -1) S.proposal.splice(at, 1);
+      else if (S.proposal.length < teamSize()) S.proposal.push(id);
+      save(); render();
+    },
+
+    propose: function () {
+      if (S.proposal.length !== teamSize()) return;
+      submitProposal();
+    },
+
+    openVote: function () { S.turnOpen = true; render(); },
+
+    vote: function (d) {
+      var p = S.players[S.turnIndex];
+      S.votes[p.id] = d.v === '1';
+      S.turnOpen = false;
+      if (S.turnIndex >= S.players.length - 1) S.phase = 'voteResult';
+      else S.turnIndex++;
+      save(); render();
+    },
+
+    afterVote: afterVoteReveal,
+
+    openQuest: function () { S.turnOpen = true; render(); },
+
+    card: function (d) { S.pendingCard = d.c; render(); },
+
+    undoCard: function () { S.pendingCard = null; render(); },
+
+    confirmCard: function () {
+      var id = S.proposal[S.turnIndex];
+      S.cards[id] = S.pendingCard;
+      S.pendingCard = null;
+      S.turnOpen = false;
+      if (S.turnIndex >= S.proposal.length - 1) resolveQuest();
+      else { S.turnIndex++; save(); render(); }
+    },
+
+    afterQuest: advanceAfterQuest,
+
+    openAssassin: function () { S.turnOpen = true; render(); },
+
+    target: function (d) { S.assassinTarget = Number(d.id); render(); },
+
+    strike: function () {
+      if (S.assassinTarget === null) return;
+      doAssassinate(S.assassinTarget);
+    },
+
+    again: function () {
+      reseat();
+      startGame();
+    },
+
+    newGame: function () {
+      clearSave();
+      reseat();
+      render();
+    },
+
+    abandon: function () {
+      if (!window.confirm('Abandon this game and return to setup? The roles will be re-dealt.')) return;
+      clearSave();
+      reseat();
+      render();
+    }
+  };
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    var fn = ACTIONS[el.dataset.act];
+    if (fn) fn(el.dataset);
+  });
+
+  app.addEventListener('input', function (e) {
+    if (!e.target.matches('input[data-seat]')) return;
+    S.setup.names[Number(e.target.dataset.seat)] = e.target.value;
+    refreshSetupValidity();
+  });
+
+  /* ════════════════ boot ════════════════ */
+
+  S = freshSetup();
+  render();
+})();
+</script>
+</body>
+</html>
